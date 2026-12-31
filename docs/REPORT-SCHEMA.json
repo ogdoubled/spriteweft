@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spriteweft.local/schemas/report-1.0.json",
+  "title": "SpriteWeft report.json (schema 1.0)",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "app",
+    "version",
+    "status",
+    "mode",
+    "source_sha256",
+    "layout",
+    "input_dimensions",
+    "warnings",
+    "pipeline_steps"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "app": { "const": "SpriteWeft" },
+    "version": { "type": "string" },
+    "status": { "enum": ["ok", "warning", "ambiguous_grid", "diagnostic_only"] },
+    "error_code": { "type": ["string", "null"] },
+    "mode": { "type": "string" },
+    "preset": { "type": ["string", "null"] },
+    "recommended_next_step": { "type": ["string", "null"] },
+    "source_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "layout": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1 },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "input_dimensions": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1 },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "slot_size": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1 },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "export_atlas_size": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1 },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "native_file": { "type": ["string", "null"] },
+    "unique_opaque_rgb_before": { "type": ["integer", "null"], "minimum": 0 },
+    "unique_opaque_rgb_after": { "type": ["integer", "null"], "minimum": 0 },
+    "animation_metrics_before": { "type": ["object", "null"] },
+    "animation_metrics_after": { "type": ["object", "null"] },
+    "pipeline_steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["step", "status"],
+        "properties": {
+          "step": { "type": "string" },
+          "status": { "enum": ["applied", "skipped", "warning"] },
+          "changed": { "type": ["integer", "null"] }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["code", "message"],
+        "properties": {
+          "code": { "type": "string" },
+          "message": { "type": "string" }
+        }
+      }
+    }
+  }
+}
