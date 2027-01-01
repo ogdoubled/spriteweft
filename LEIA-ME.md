@@ -44,11 +44,11 @@ Importe a arte, escolha o tamanho nativo por quadro, converta e inspecione com o
 
 Reduza a oscilação de cores entre quadros usando um mestre aprovado, preservando transparência e geometria da animação. [Compare em WebP sem perdas](demos/mothlyn-master-stabilization.webp).
 
-### 4. Animação: consistência temporal das cores
+### 4. Animação: estabilidade de cores compensada por movimento
 
-![Ciclo de caminhada do Bastion restaurado e estabilizado com SpriteWeft](demos/bastion-walk-weft.webp)
+![Caminhada do Bastion antes e depois do Motion Consensus RGB](demos/bastion-motion-consensus.gif)
 
-Ciclo de caminhada do Bastion para leste, restaurado e estabilizado em RGB temporal pelo SpriteWeft: 8 quadros, 144 × 144 pixels nativos por quadro, 110 ms por quadro. [Abra a animação em WebP sem perdas](demos/bastion-walk-weft.webp). É uma demonstração do resultado do fluxo experimental 0.8.7, não um teste isolado da estabilização.
+Ciclo de caminhada do Bastion para leste com os mesmos quadros restaurados antes e depois do Motion Consensus RGB experimental, com mestre externo. Ambos os lados preservam o canal alfa e a geometria originais: 8 quadros, 144 × 144 pixels nativos por quadro, 110 ms por quadro. A comparação usa o fluxo experimental 0.8.7. [Abra o comparativo em WebP sem perdas](demos/bastion-motion-consensus.webp) para avaliar as cores.
 
 [Galeria completa](docs/DEMONSTRATIONS.md) · [Fluxo com sprite mestre](docs/MASTER-FIRST-WORKFLOW.md) · [Skill para agentes](SKILL.md)
 

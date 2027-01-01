@@ -48,11 +48,11 @@ Import your sprite or animation, choose the native frame size, convert, then ins
 
 Reduce frame-to-frame color flicker with an approved master frame while preserving the alpha channel and original animation geometry. [View the lossless comparison](demos/mothlyn-master-stabilization.webp) for full-color detail.
 
-### 4. Animation: temporal color consistency
+### 4. Animation: motion-compensated color stability
 
-![Bastion walking cycle restored and color-stabilized with SpriteWeft](demos/bastion-walk-weft.webp)
+![Bastion walk: before and after Motion Consensus RGB](demos/bastion-motion-consensus.gif)
 
-Bastion's east-facing walk cycle, processed by SpriteWeft restoration and temporal RGB stabilization: 8 frames, 144 × 144 native pixels per frame, 110 ms per frame. [Open the lossless WebP animation](demos/bastion-walk-weft.webp). This is a result showcase from the experimental 0.8.7 workflow, not an isolated stabilization test.
+Bastion's east-facing walk cycle using the same restored frames before and after experimental Motion Consensus RGB with an external master. Both sides preserve the original alpha and geometry: 8 frames, 144 × 144 native pixels per frame, 110 ms per frame. This comparison uses the 0.8.7 experimental workflow. [Open the lossless WebP comparison](demos/bastion-motion-consensus.webp) for full-color detail.
 
 [Full demonstration gallery](docs/DEMONSTRATIONS.md) · [Master-first workflow](docs/MASTER-FIRST-WORKFLOW.md) · [Agent skill](SKILL.md)
 

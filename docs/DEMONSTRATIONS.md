@@ -36,11 +36,11 @@ The early examples are specific to Mothlyn. They demonstrate how the tool works,
 
 The demonstration media are not distributed under the software's MIT license. See [artwork notice](../demos/ARTWORK-NOTICE.md).
 
-## Bastion: restored and stabilized walk cycle
+## Bastion: motion-compensated color stability
 
-![Bastion's restored walk cycle with temporal RGB stabilization](../demos/bastion-walk-weft.webp)
+![Bastion walk: before and after Motion Consensus RGB](../demos/bastion-motion-consensus.gif)
 
-Eight frames at 144 × 144 native pixels, 110 ms per frame. This lossless animation shows the result of the complete experimental 0.8.7 workflow, not an isolated test of temporal stabilization.
+The same restored eight-frame walk cycle before and after experimental Motion Consensus RGB with an external master, preserving alpha and geometry. Each native frame is 144 × 144 pixels and lasts 110 ms. This comparison uses the experimental 0.8.7 workflow. [Lossless WebP comparison](../demos/bastion-motion-consensus.webp).
 
 ## Deblend, PSF Core and experimental color inversion
 
