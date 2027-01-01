@@ -48,7 +48,7 @@ The second command illustrates a **confirmed** 128×128 master, not a default si
 ## 4. Choose additional tools only when the image needs them
 
 - Blended internal edges: compare the conservative result with a separate run using `--deblend conservative`. See [Deblend](docs/DEBLEND.md).
-- Sampling blur or mixed cell colors: compare an otherwise identical run with `--reconstruct psf_core`; see [PSF validation](docs/PSF-VALIDATION.md).
+- Sampling blur or mixed cell colors: compare an otherwise identical run with `--reconstruct psf_core`; see [PSF validation](docs/PSF-VALIDATION.md). RC6 fixes invisible RGB evidence in ordinary manual-size PSF Core for transparent sprites; no separate flag or configuration is required. See [transparency fix](docs/PSF-ALPHA-GUARD.md).
 - Color flicker across an approved native cycle: choose one appropriate stabilization approach. For a chosen master, use `--export-only --master-stabilize` on the equal-size cycle, then inspect the [master RGB audit](docs/MASTER-COLOR-STABILIZATION.md). For general temporal palette/RGB stabilization consult [the animation guide](docs/GUIA-ANIMACAO.md). Do not indiscriminately stack stabilization passes.
 - Experimental color inversion, motion consensus, shape changes and other opt-in methods require explicit user approval and a separate comparison. Do not claim the tool can recover information absent from the source.
 

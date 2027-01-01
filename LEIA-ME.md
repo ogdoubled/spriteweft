@@ -1,4 +1,4 @@
-# SpriteWeft 0.9.0-rc.5 | Pixel Restoration
+# SpriteWeft 0.9.0-rc.6 | Pixel Restoration
 
 **Recupere a grade. Preserve a arte.**
 
@@ -72,6 +72,16 @@ Recorte da fonte original comparado ao resultado PSF Core na mesma região, com 
 
 A referência foi ampliada, borrada e deslocada deliberadamente para criar uma entrada controlada; a referência limpa não foi fornecida ao algoritmo. O segundo recorte deriva de uma arte em pixels. [WebP sem perdas](demos/psf-color-inverse-controlled.webp). Não comprova melhora em arte gerada sem degradação artificial. O recurso é opcional e pode manter o resultado inalterado se o modelo de desfoque não tiver suporte suficiente. Consulte a [validação e limitações](docs/PSF-VALIDATION.md).
 
+
+## Novo no RC6: correção de transparência no PSF Core
+
+A reconstrução PSF Core com grade manual agora ignora o RGB armazenado sob texels totalmente transparentes, evitando que cores invisíveis influenciem pixels visíveis. A correção é interna, não uma ferramenta ou configuração nova; arte opaca mantém o comportamento anterior. Consulte [os detalhes e limites (em inglês)](docs/PSF-ALPHA-GUARD.md).
+
+```bash
+python spriteweft.py entrada.png --size 128x128 --reconstruct psf_core --alpha preserve --no-remove-white-bg --out resultado
+```
+
+Substitua 128×128 pelas dimensões nativas verificadas. A correção não altera os caminhos adaptativo, deformável, quadro a quadro ou PSF Color Inverse.
 
 ## Como usar
 

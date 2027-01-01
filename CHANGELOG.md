@@ -1,6 +1,12 @@
 # Changelog
 
-The first public preview candidate is 0.9.0-rc.5. Earlier entries describe internal development; they do not imply prior public releases.
+The first public preview candidate was 0.9.0-rc.5. Earlier entries describe internal development; they do not imply prior public releases.
+
+## 0.9.0-rc.6 - PSF Core transparency bug fix
+
+- Correct ordinary manual-size PSF Core: disregard RGB evidence under zero alpha while retaining alpha coverage and selecting visible contributing source colors when necessary. This is an internal fix, not a new flag, tool or desktop control.
+- Opaque reconstruction, other estimators, adaptive/deformable/framewise grids and the separate Color Inverse mode retain their previous behavior. Reports identify when the transparency guard was active; no general fidelity guarantee.
+- Six synthetic regression tests cover invisible-color invariance, fractional coverage, exact RGBA and opacity behavior, and the real CLI. See [transparency fix](docs/PSF-ALPHA-GUARD.md).
 
 ## 0.9.0-rc.5 - experimental PSF color inversion
 

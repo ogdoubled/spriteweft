@@ -8,7 +8,7 @@ from PIL import Image
 from weft.grade import sampled_cut, valid, inspect
 from weft.palette import snap, indexed_rgb, limit_colors
 
-VERSION='0.9.0-rc.5'
+VERSION='0.9.0-rc.6'
 R=Image.Resampling.NEAREST
 def size(text):
     try:
@@ -842,6 +842,7 @@ def run(args, cli):
                         else:
                             from weft.cell_reconstruct import reconstruct_cells
                             res_out = reconstruct_cells(m, target, offset=phase, alpha_mode=args.alpha,
+                                                        alpha_guard=(args.reconstruct == 'psf_core' and not args.adaptive_grid and not args.psf_color_inverse),
                                                         method=args.reconstruct, return_confidence_map=args.confidence_map)
                         if args.confidence_map:
                             nat, rst, cmap = res_out; conf_maps.append(cmap)

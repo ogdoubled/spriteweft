@@ -1,4 +1,4 @@
-# Presets, Automation & Agent Contract (`0.9.0-rc.5`)
+# Presets, Automation & Agent Contract (`0.9.0-rc.6`)
 
 [English](#english) · [Português (Brasil)](#português-brasil)
 
@@ -108,6 +108,10 @@ python spriteweft.py entrada.png --preset sprite --json-stdout --strict-exit --o
 
 Todas começam **desligadas** (ou `medoid` em `--reconstruct`): `--reconstruct {medoid,psf_core,inverse_arb,luma_chroma}`, `--confidence-map`, `--key-color`, `--remove-fake-checker`, `--ridge-outlines`, `--debloat {soft,strong}`, `--deformable-grid`, `--protect-manual-aa`, `--abstract-pixel-art WxH --abstract-colors N`, `--loop`, `--master-frame`, `--search-radius`, `--diagonal-rims`, `--deblend-motion`, `--keep-rgba` e `--study-compare-nn`.
 
+
+### PSF Core transparency fix (RC6)
+
+Ordinary manual-size PSF Core now internally ignores RGB evidence from fully transparent texels, while preserving alpha coverage. No new flag is needed. Adaptive, framewise, deformable and Color Inverse routes remain unchanged. See [transparency fix](PSF-ALPHA-GUARD.md).
 
 ### Guided PSF phase (RC4)
 

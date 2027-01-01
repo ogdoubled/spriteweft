@@ -103,7 +103,9 @@ SpriteWeft is generator-agnostic: use artwork from any image generator, hand-dra
 
 **Our current recommendation: Nano Banana 3 (NB3).** In our character-production workflow, it has been the most consistent of the generators we have used at following pixel-art references, intended shapes, pose guides and the requested grid. This reflects our own experience, not a comprehensive benchmark or a requirement. Inspect each RAW result before conversion; approve a master and lock its native cell size for later frames.
 
-## What is new in 0.9.0 RC5?
+## What is new in 0.9.0 RC6?
+
+- **PSF Core transparency fix:** ordinary manual-size PSF Core reconstruction now ignores RGB evidence from fully transparent texels. No separate option is required. Opaque reconstruction is unchanged; this is not a general fidelity improvement. See the [transparency fix details](docs/PSF-ALPHA-GUARD.md).
 
 - **Deblend:** opt-in conservative/strong internal edge cleanup without changing native dimensions or alpha.
 - **PSF Core:** opt-in cell reconstruction, complementary to grid recovery and Deblend. Compare against the default estimator before choosing it. RC4 estimates a reliable sub-cell grid origin even with manual dimensions; if evidence is weak, contradictory or already aligned, the corresponding axis stays unchanged. Use `--psf-phase zero` with guided PSF Core to compare the legacy fixed origin. Automatic/framewise/adaptive grid paths retain their existing behavior.
@@ -173,7 +175,7 @@ Example request:
 python -B -m unittest discover
 ```
 
-The current engine version is 0.9.0-rc.5 (release candidate, not a final stable release). See [Presets, Automation & Agent Contract](docs/PRESETS-AND-AGENTS.md), [REPORT-SCHEMA.json](docs/REPORT-SCHEMA.json), and [Master-referenced RGB stabilization](docs/MASTER-COLOR-STABILIZATION.md) for the desktop and agent workflows. `0.9.0-rc.1` adds opt-in anti-fake-AI modules: `luma_chroma` JPEG `4:2:0`-guided reconstruction, `--ridge-outlines`, `--debloat {soft,strong}`, `--deformable-grid`, `--remove-fake-checker`, `--protect-manual-aa`, bidirectional `A↔B` motion-comp consensus in `--deblend-motion`, explicit painterly `--abstract-pixel-art WxH --abstract-colors N`, and read-only `mixel_audit` / `pixel_craft_audit` diagnostics in `--diagnose`. Validate each image visually: automated grid and contour scores do not replace artistic judgment.
+The current engine version is 0.9.0-rc.6 (release candidate, not a final stable release). See [Presets, Automation & Agent Contract](docs/PRESETS-AND-AGENTS.md), [REPORT-SCHEMA.json](docs/REPORT-SCHEMA.json), and [Master-referenced RGB stabilization](docs/MASTER-COLOR-STABILIZATION.md) for the desktop and agent workflows. `0.9.0-rc.1` adds opt-in anti-fake-AI modules: `luma_chroma` JPEG `4:2:0`-guided reconstruction, `--ridge-outlines`, `--debloat {soft,strong}`, `--deformable-grid`, `--remove-fake-checker`, `--protect-manual-aa`, bidirectional `A↔B` motion-comp consensus in `--deblend-motion`, explicit painterly `--abstract-pixel-art WxH --abstract-colors N`, and read-only `mixel_audit` / `pixel_craft_audit` diagnostics in `--diagnose`. Validate each image visually: automated grid and contour scores do not replace artistic judgment.
 
 ## Documentation
 

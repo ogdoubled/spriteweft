@@ -43,6 +43,8 @@ See [PRESETS-AND-AGENTS.md](docs/PRESETS-AND-AGENTS.md) and [REPORT-SCHEMA.json]
 
 Use `--quality` for a separately reviewed grid/shape/detail recovery pass; it can change outlines, so compare it to conservative output. Use `--stabilize-palette` with an animation only when color flicker is demonstrated; use `--full-rgb` if avoiding the shared temporal palette, and validate the result visually. Do not confuse the GIF limit of 256 colors with native PNG. For transparent lossless animated previews use `--webp-only` with valid durations.
 
+RC6 internally fixes hidden RGB evidence in ordinary manual-size PSF Core on transparent artwork. No additional flag is needed. This is not a general fidelity enhancement and does not alter other reconstruction routes. See [transparency fix](docs/PSF-ALPHA-GUARD.md).
+
 For visibly blended internal edges, optionally use `--deblend conservative` after native-grid recovery; compare at 800% against the same conversion without Deblend. Use `--deblend strong` only with visual review. For looping cycles add `--loop`; opt-in `--deblend-motion` adds strictly gated motion-compensated temporal consensus. It preserves the grid and alpha, but may remove intentional pixel anti-aliasing. Do not combine with `--pixel-aa` or `--master-stabilize`. See [Deblend guide](docs/DEBLEND.md).
 
 ## Deliver and verify

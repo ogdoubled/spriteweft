@@ -24,7 +24,7 @@ from PIL import Image
 from weft.grade import area_alpha
 
 
-def estimate_degradation(raw_rgba: np.ndarray, target_size, offset=(0.0, 0.0)) -> dict:
+def estimate_degradation(raw_rgba: np.ndarray, target_size, offset=(0.0, 0.0), *, alpha_guard=False) -> dict:
     """Estimate intra-cell noise floor and seam blur tail directly from RAW + grid."""
     w, h = int(target_size[0]), int(target_size[1])
     H, W = raw_rgba.shape[:2]
@@ -49,6 +49,9 @@ def estimate_degradation(raw_rgba: np.ndarray, target_size, offset=(0.0, 0.0)) -
     seam_j = np.max(np.abs(rgb[cy[:, None], bx] - rgb[cy[:, None], bx - 1]), axis=-1)
     near_j = np.max(np.abs(rgb[cy[:, None], bx + 1] - rgb[cy[:, None], bx]), axis=-1)
     hi = (seam_j > 38.0) & op[cy[:, None], bx]
+    if alpha_guard:
+        # Both gradients must be measured between visible texels, not hidden RGB.
+        hi &= (raw_rgba[cy[:, None], bx - 1, 3] > 0) & (raw_rgba[cy[:, None], bx + 1, 3] > 0)
     blur_tail = float(np.clip(np.median(near_j[hi] / np.maximum(seam_j[hi], 1.0)), 0.0, 1.0)) if hi.any() else 0.0
     return dict(
         sigma_noise=round(sigma_noise, 2),
@@ -411,6 +414,7 @@ def reconstruct_cells(
     alpha_mode: str = 'preserve',
     method: str = 'inverse_arb',
     return_confidence_map: bool = False,
+    alpha_guard: bool = False,
 ):
     """Reconstruct native pixel grid using PSF-aware observed-color likelihood arbitration.
 
@@ -418,27 +422,42 @@ def reconstruct_cells(
     """
     if method not in ('psf_core', 'inverse_arb'):
         raise ValueError(f'Unknown reconstruction method: {method}')
+    if alpha_guard and method != 'psf_core':
+        raise ValueError('alpha_guard requires psf_core')
     raw = np.asarray(im.convert('RGBA'), dtype=np.uint8)
     H, W = raw.shape[:2]
     w, h = int(target_size[0]), int(target_size[1])
     dx, dy = float(offset[0]), float(offset[1])
     sx, sy = W / w, H / h
 
+    shield = bool(alpha_guard and np.any(raw[..., 3] == 0))
+    guard_report = {'alpha_guard': {'active': True, 'fractional_support_cells': 0}} if shield else {}
+
     # Lossless exact fast-path: NN is mathematically optimal.
     if dx == 0.0 and dy == 0.0 and W % w == 0 and H % h == 0:
         native = raw[::H // h, ::W // w]
-        if np.all(raw.reshape(h, H // h, w, W // w, 4) == native[:, None, :, None]):
+        tiles = raw.reshape(h, H // h, w, W // w, 4)
+        anchor = native[:, None, :, None]
+        exact = bool(np.all(tiles == anchor))
+        visible_exact = False
+        if shield and not exact:
+            # An artist may intentionally store colors under alpha zero. Keep
+            # the normal anchor byte, but don't let invisible variation defeat
+            # exactness of the entire visible sprite.
+            transparent = (tiles[..., 3] == 0) & (anchor[..., 3] == 0)
+            visible_exact = bool(np.all(transparent | np.all(tiles == anchor, axis=-1)))
+        if exact or visible_exact:
             out = native.copy()
             if alpha_mode in ('area', 'center'):
                 out[..., 3] = np.where(out[..., 3] >= 128, 255, 0)
                 out[out[..., 3] == 0] = 0
-            stats = dict(method=method, status='exact_lossless', cells=w * h, counts=dict(exact=w * h))
+            stats = dict(method=method, status='exact_lossless' if exact else 'exact_visible', cells=w * h, counts=dict(exact=w * h), **guard_report)
             if return_confidence_map:
                 cmap = np.full((h, w, 3), (42, 200, 118), dtype=np.uint8)
                 return Image.fromarray(out), stats, Image.fromarray(cmap)
             return Image.fromarray(out), stats
 
-    deg = estimate_degradation(raw, (w, h), offset=(dx, dy))
+    deg = estimate_degradation(raw, (w, h), offset=(dx, dy), alpha_guard=shield)
     sigma_n = deg['sigma_noise']
     blur_tail = deg['blur_tail']
     tau_g = max(4.0, 2.6 * sigma_n)
@@ -447,16 +466,31 @@ def reconstruct_cells(
     # Local 4-neighbor gradient magnitude (RGB L_inf) flags PSF-blurred seams & ringing spikes.
     rf = raw[..., :3].astype(np.float32)
     rp = np.pad(rf, ((1, 1), (1, 1), (0, 0)), mode='edge')
-    grad = np.maximum(
-        np.maximum(
-            np.max(np.abs(rf - rp[1:-1, :-2]), axis=-1),
-            np.max(np.abs(rf - rp[1:-1, 2:]), axis=-1),
-        ),
-        np.maximum(
-            np.max(np.abs(rf - rp[:-2, 1:-1]), axis=-1),
-            np.max(np.abs(rf - rp[2:, 1:-1]), axis=-1),
-        ),
-    )
+    if shield:
+        # A zero-alpha neighbor supplies no color, but its coverage boundary
+        # is real. Score that edge by the observed alpha change only: a black
+        # outline at full opacity has just as real a silhouette as a white one.
+        # Do not invent a foreground color or choose a display background.
+        valid = raw[..., 3] > 0
+        ap = np.pad(raw[..., 3], 1, mode='edge')
+        grad = np.zeros(valid.shape, np.float32)
+        for iy, ix in ((1, 0), (1, 2), (0, 1), (2, 1)):
+            nbr = np.s_[iy:iy + H, ix:ix + W]
+            d = np.max(np.abs(rf - rp[nbr]), axis=-1)
+            adjoining_clear = (ap[nbr] == 0) & valid
+            np.copyto(d, raw[..., 3], where=adjoining_clear)
+            np.maximum(grad, d, out=grad, where=valid)
+    else:
+        grad = np.maximum(
+            np.maximum(
+                np.max(np.abs(rf - rp[1:-1, :-2]), axis=-1),
+                np.max(np.abs(rf - rp[1:-1, 2:]), axis=-1),
+            ),
+            np.maximum(
+                np.max(np.abs(rf - rp[:-2, 1:-1]), axis=-1),
+                np.max(np.abs(rf - rp[2:, 1:-1]), axis=-1),
+            ),
+        )
 
     out = np.zeros((h, w, 4), dtype=np.uint8)
     out[..., 3] = area_alpha(raw[..., 3], (w, h), offset=(dx, dy))
@@ -553,6 +587,22 @@ def reconstruct_cells(
                     for ti in tr_ids.tolist():
                         v_i, u_i = int(gv[ti]), int(gu[ti])
                         y0_i, x0_i = int(y0s[j[ti]]), int(x0s[k[ti]])
+                        if shield and not np.any(raw_a[y0_i:y0_i + ph, x0_i:x0_i + pw]):
+                            # Fractional overlap can yield visible coverage even
+                            # when no visible texel's *center* is in the cell.
+                            # Use a contributing source texel, not hidden RGB.
+                            left, top = u_i * sx + dx, v_i * sy + dy
+                            right, bottom = left + sx, top + sy
+                            xs = np.clip(np.arange(math.floor(left), math.ceil(right)), 0, W - 1)
+                            ys = np.clip(np.arange(math.floor(top), math.ceil(bottom)), 0, H - 1)
+                            xw = np.clip(np.minimum(right, xs+1) - np.maximum(left, xs), 0, 1)
+                            yw = np.clip(np.minimum(bottom, ys+1) - np.maximum(top, ys), 0, 1)
+                            weights = raw_a[np.ix_(ys, xs)] * yw[:, None] * xw[None, :]
+                            if weights.max() > 0:
+                                yi, xi = np.unravel_index(weights.argmax(), weights.shape)
+                                out[v_i, u_i, :3] = raw_rgb[ys[yi], xs[xi]]
+                                guard_report['alpha_guard']['fractional_support_cells'] += 1
+                            continue
                         rgb_p, cls_p, alt_p, pr_p = _solve_cell_scalar(
                             raw[y0_i:y0_i + ph, x0_i:x0_i + pw],
                             grad[y0_i:y0_i + ph, x0_i:x0_i + pw],
@@ -617,7 +667,7 @@ def reconstruct_cells(
         out[keep, 3] = 255
         out[~keep] = 0
 
-    stats = dict(method=method, status='reconstructed', degradation=deg, cells=w * h, counts=counts)
+    stats = dict(method=method, status='reconstructed', degradation=deg, cells=w * h, counts=counts, **guard_report)
     if not return_confidence_map:
         return Image.fromarray(out), stats
 
